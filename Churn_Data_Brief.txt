@@ -1,0 +1,156 @@
+================================================================================
+            CHURN_MODELLING.CSV — DATA BRIEF
+================================================================================
+
+Overview
+--------
+  Source File   : Churn_Modelling.csv
+  Rows          : 10,000 customers
+  Columns       : 14
+  Missing Values: None (all columns are 100% complete)
+  Target Variable: Exited (1 = customer churned, 0 = stayed)
+
+
+================================================================================
+KEY TARGET VARIABLE — Exited
+================================================================================
+
+  Value          Count       Percentage
+  ----------     ----------  ----------
+  0 (Stayed)     7,963       79.63%
+  1 (Churned)    2,037       20.37%
+
+  >> Insight: Roughly 1 in 5 customers in this dataset has churned.
+     This is a moderately imbalanced dataset — accuracy alone would be
+     misleading; consider metrics like F1-score, Precision/Recall, and
+     AUC-ROC during modeling.
+
+
+================================================================================
+COLUMN DESCRIPTIONS
+================================================================================
+
+--- Identity & Index (can be dropped for modeling) ---
+
+  RowNumber      Row index (1-10000) — no predictive value
+  CustomerId     Unique customer ID — no predictive value
+  Surname        Customer's last name — no predictive value (high cardinality)
+
+--- Numerical Features ---
+
+  Column             Min         Mean        Median      Max         Std Dev
+  -----------------  ----------  ----------  ----------  ----------  ----------
+  CreditScore        350         650.5       652         850         96.7
+  Age                18          38.9        37          92          10.5
+  Tenure             0           5.0         5           10          2.9
+  Balance            0           76,486      97,199      250,898     62,397
+  NumOfProducts      1           1.5         2           4           0.6
+  EstimatedSalary    11.58       100,090     100,194     199,992     57,510
+
+  Description:
+    CreditScore     Credit score (300-850 range typical)
+    Age             Customer age in years
+    Tenure          Years as a customer
+    Balance         Account balance (Euros)
+    NumOfProducts   Number of bank products held
+    EstimatedSalary Estimated annual salary (Euros)
+
+--- Binary Features (0/1) ---
+
+  Column            Value 0               Value 1
+  ----------------  --------------------  --------------------
+  HasCrCard         2,945 (29.5%)         7,055 (70.5%)
+  IsActiveMember    4,849 (48.5%)         5,151 (51.5%)
+  Exited            7,963 (79.6%)         2,037 (20.4%)  [TARGET]
+
+  Description:
+    HasCrCard       Has a credit card
+    IsActiveMember  Is an active member
+    Exited          Target — has churned
+
+--- Categorical Features ---
+
+  Column       Categories                Distribution
+  ----------   --------------------      ------------------------------------------
+  Geography    France, Germany, Spain    France: 5,014 (50.1%)
+                                         Germany: 2,509 (25.1%)
+                                         Spain: 2,477 (24.8%)
+  Gender       Male, Female              Male: 5,457 (54.6%)
+                                         Female: 4,543 (45.4%)
+
+
+================================================================================
+KEY DISTRIBUTIONS AT A GLANCE
+================================================================================
+
+Credit Score
+  - Most customers score between 584 (25th percentile) and 718 (75th percentile)
+  - Mean (~651) is close to median (~652) — roughly symmetric distribution
+
+Age
+  - Majority are between 32 and 44 years old
+  - Long right tail — a few elderly customers up to age 92
+  - Mean (39) > Median (37) — right-skewed
+
+Tenure
+  - Evenly spread from 0 to 10 years
+  - Uniform-ish distribution — no single tenure dominates
+
+Balance
+  - ~36% of customers have zero balance (25th percentile = 0)
+  - Among non-zero balances, the typical range is ~97K-128K
+  - Highly skewed due to the zero-balance cluster
+
+Estimated Salary
+  - Nearly uniform between ~12 and ~200K
+  - Mean approx Median approx 100K — very evenly distributed
+
+
+================================================================================
+DATA QUALITY NOTES
+================================================================================
+
+  [OK]  No missing values    — All 10,000 rows are complete across all 14 columns
+  [OK]  No duplicates        — Each CustomerId is unique
+  [!!]  Zero balances        — ~36% of customers have Balance = 0
+                               May be genuine or data artifacts
+  [!!]  Identity columns     — RowNumber, CustomerId, Surname should be
+                               dropped before modeling
+  [!!]  Categorical encoding — Geography and Gender need encoding
+                               (One-Hot or Label) before feeding to neural network
+  [!!]  Feature scaling      — Numerical features have very different scales
+                               (e.g., Age 18-92 vs Salary 12-200K)
+                               Standardization/normalization required
+
+
+================================================================================
+RECOMMENDED PREPROCESSING STEPS
+================================================================================
+
+  1. Drop columns      : RowNumber, CustomerId, Surname
+  2. Encode categorical: One-Hot Encode Geography and Gender
+  3. Scale numerical   : StandardScaler or MinMaxScaler on all numerical features
+  4. Handle imbalance  : Consider SMOTE, class weights, or undersampling
+  5. Train-test split  : Typical 80/20 or 70/30 split with stratification on Exited
+
+
+================================================================================
+BUSINESS CONTEXT
+================================================================================
+
+  This dataset models bank customer churn — predicting which customers are
+  likely to leave the bank. The features capture:
+
+    Demographics      : Age, Gender, Geography
+    Financial profile : Credit Score, Balance, Salary
+    Product engagement: Tenure, Number of Products, Credit Card ownership,
+                        Active Membership
+
+  Understanding which factors drive churn can help the bank design retention
+  strategies — e.g., targeting inactive members, offering better products to
+  high-balance customers, or addressing geographic-specific pain points.
+
+
+================================================================================
+  Generated on: 2026-07-14
+================================================================================
